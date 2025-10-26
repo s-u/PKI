@@ -84,3 +84,24 @@ PKI.verify.tar(fn, key)
 setwd(wd)
 
 unlink(c(fn, tmpfn))
+
+info("BIGNUMint")
+assert("bignum encode", as.BIGNUMint(0) == as.raw(0))
+assert("bignum encode", as.BIGNUMint(1) == as.raw(1))
+for (i in c(16, 24, 32, 40, 48)) {
+  n <- as.BIGNUMint(2^(i-1)-1)
+  assert("bignum encode", n[1] == as.raw(127L))
+  assert("bignum encode", n[2] == as.raw(255L))
+
+  n <- as.BIGNUMint(2^(i-1))
+  assert("bignum encode", n[1] == as.raw(0L))
+  assert("bignum encode", n[2] == as.raw(128L))
+
+  n <- as.BIGNUMint(2^i-1)
+  assert("bignum encode", n[1] == as.raw(0L))
+  assert("bignum encode", n[2] == as.raw(255L))
+
+  n <- as.BIGNUMint(2^i)
+  assert("bignum encode", n[1] == as.raw(1L))
+  assert("bignum encode", n[2] == as.raw(0L))
+}
