@@ -277,7 +277,7 @@ SEXP PKI_oid2int(SEXP sVal) {
    hence a leading 00 is needed if the first byte
    was to start with the MSB set */
 static SEXP long2bignum(unsigned long v) {
-    unsigned char buf[9], *c = buf + 8;
+    unsigned char buf[9] = {0}, *c = buf + 8;
     SEXP res;
     if (v < 128) {
 	SEXP res = allocVector(RAWSXP, 1);

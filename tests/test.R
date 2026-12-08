@@ -66,7 +66,7 @@ for (cipher in c("bfcbc", "bfecb", "bfofb", "bfcfb"))
 
 info("ASN.1")
 
-assert("ASN.1 encode/decode", 
+assert("ASN.1 encode/decode",
 { d <- ASN1.decode(ASN1.encode(ASN1.item(0:255, 3L)))
   ASN1.type(d) == 3L && all(d == as.raw(0:255)) })
 
@@ -84,3 +84,35 @@ PKI.verify.tar(fn, key)
 setwd(wd)
 
 unlink(c(fn, tmpfn))
+
+info("BIGNUMint")
+assert("bignum encode zero", identical(as.BIGNUMint(0), as.raw(0)))
+assert("bignum encode one", identical(as.BIGNUMint(1), as.raw(1)))
+
+for (i in c(8, 16, 24)) {
+  k <- i / 8
+
+  # Largest integer not requiring a leading zero
+  assert(
+    paste("bignum encode", i, "bits: lower boundary - 1"),
+    identical(as.BIGNUMint(2^(i-1) - 1), as.raw(c(127, rep(255, k - 1))))
+  )
+
+  # Smallest integer requiring a leading zero
+  assert(
+    paste("bignum encode", i, "bits: lower boundary"),
+    identical(as.BIGNUMint(2^(i-1)), as.raw(c(0, 128, rep(0, k - 1))))
+  )
+
+  # Largest integer requiring a leading zero
+  assert(
+    paste("bignum encode", i, "bits: upper boundary - 1"),
+    identical(as.BIGNUMint(2^i - 1), as.raw(c(0, rep(255, k))))
+  )
+
+  # First integer of the next byte-length range
+  assert(
+    paste("bignum encode", i, "bits: upper boundary"),
+    identical(as.BIGNUMint(2^i), as.raw(c(1, rep(0, k))))
+  )
+}
